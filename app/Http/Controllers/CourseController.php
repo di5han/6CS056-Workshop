@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $courses = Course::latest()->get();
+        $courses = $request->user()->role === 'admin'
+            ? Course::latest()->get()
+            : $request->user()->courses()->latest()->get();
 
         return view('course.list', compact('courses'));
     }
@@ -22,32 +25,37 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
-        // Handle unchecked checkboxes as false
         $request->merge([
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        $course = Course::create(
-            $request->validate($this->rules())
-        );
+        $validated = $request->validate($this->rules());
+
+        $request->user()->courses()->create($validated);
 
         return redirect()
             ->route('courses.index')
-            ->with('success', "Course {$course->name} created successfully!");
+            ->with('success', 'Course created successfully!');
     }
 
     public function show(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('course.detail', compact('course'));
     }
 
     public function edit(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('course.edit', compact('course'));
     }
 
     public function update(Request $request, Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         $request->merge([
             'is_active' => $request->boolean('is_active'),
         ]);
@@ -63,6 +71,8 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         $course->delete();
 
         return redirect()

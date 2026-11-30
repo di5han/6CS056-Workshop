@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>@yield('title', 'Workshop 2 - Laravel')</title>
+    <title>@yield('title', 'Course Management System')</title>
 
     <style>
         body {
@@ -23,6 +23,10 @@
             color: white;
             text-decoration: none;
             margin-right: 20px;
+        }
+
+        nav form {
+            display: inline;
         }
 
         main {
@@ -76,8 +80,20 @@
 <body>
 
     <nav>
-        <a href="{{ route('students.index') }}">Students</a>
-        <a href="{{ route('courses.index') }}">Courses</a>
+        @guest
+            <a href="{{ route('login') }}">Login</a>
+            <a href="{{ route('register') }}">Register</a>
+        @endguest
+
+        @auth
+            <a href="{{ route('students.index') }}">Students</a>
+            <a href="{{ route('courses.index') }}">Courses</a>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit">Log Out</button>
+            </form>
+        @endauth
     </nav>
 
     <main>
@@ -85,7 +101,7 @@
     </main>
 
     <footer>
-        Laravel Workshop 2 - MVC Application
+        Course Management System
     </footer>
 
 </body>
