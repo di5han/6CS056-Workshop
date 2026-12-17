@@ -18,6 +18,26 @@ class CourseController extends Controller
         return view('course.list', compact('courses'));
     }
 
+    public function search(Request $request)
+    {
+        $search = $request->input('search');
+
+        $courses = Course::query()
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->user()->role !== 'admin', function ($query) use ($request) {
+                $query->where('user_id', $request->user()->id);
+            })
+            ->latest()
+            ->get();
+
+        return response()->json($courses);
+    }
+
     public function create()
     {
         return view('course.create');
