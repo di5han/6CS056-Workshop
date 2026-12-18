@@ -1,4 +1,3 @@
-
 @props(['student' => null])
 
 <form
@@ -44,9 +43,14 @@
         :value="$student?->date_of_birth?->format('Y-m-d')"
     />
 
-    <button type="submit">
-        {{ $student ? 'Update Student' : 'Create Student' }}
-    </button>
+    <div class="flex flex-wrap items-center gap-3">
+        <button type="submit">
+            {{ $student ? 'Update Student' : 'Create Student' }}
+        </button>
 
-    <a href="{{ route('students.index') }}">Cancel</a>
+        <a href="{{ route('students.index') }}"
+           class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100">
+            Cancel
+        </a>
+    </div>
 </form>
